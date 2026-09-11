@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solution Architect — 6-Week Onboarding Checklist — QuickTools</title>
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#fff;--border:#dbe1f0;
+  --accent:#4338ca;--accent2:#059669;
+  --crit:#dc2626;--high:#d97706;--med:#4f46e5;
+  --text:#1e293b;--muted:#64748b;--radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+.hdr{background:linear-gradient(135deg,#3730a3,#4338ca);padding:14px 24px;display:flex;align-items:center;gap:14px;flex-shrink:0;box-shadow:0 2px 12px rgba(67,56,202,.25);flex-wrap:wrap;}
+.hdr-icon{width:40px;height:40px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.35);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.hdr-title{font-size:17px;font-weight:700;color:#fff;}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.8);margin-top:2px;}
+.hdr-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.hdr-date{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:4px 10px;}
+.hdr-date label{font-size:10px;color:rgba(255,255,255,.85);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.hdr-date input{border:none;background:transparent;color:#fff;font-size:12px;font-family:inherit;}
+.hdr-date input::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer;}
+.btn{padding:7px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;white-space:nowrap;}
+.btn-ghost{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);}
+.btn-ghost:hover{background:rgba(255,255,255,.3);}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#3730a3;}
+.btn-danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+.btn-danger:hover{background:#fecaca;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.app{flex:1;display:flex;overflow:hidden;}
+.sb{width:230px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:8px 0;flex-shrink:0;}
+.sb-lbl{padding:12px 14px 4px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-top:1px solid var(--border);margin-top:6px;}
+.sb-lbl:first-child{border-top:none;margin-top:0;padding-top:10px;}
+.sb-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 14px;border:none;border-left:3px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:500;text-align:left;transition:all .15s;}
+.sb-btn .lbl{display:flex;align-items:center;gap:8px;}
+.sb-btn:hover{background:#eef1fb;color:var(--text);}
+.sb-btn.on{background:#eef1fb;border-left-color:var(--accent);color:var(--accent);font-weight:700;}
+.sb-pct{font-size:10px;background:var(--border);border-radius:99px;padding:1px 7px;color:var(--muted);min-width:32px;text-align:center;}
+.sb-btn.on .sb-pct{background:#e0e7ff;color:var(--accent);}
+.sb-pct.full{background:#d1fae5;color:#059669;}
+.main{flex:1;overflow-y:auto;}
+.content{padding:24px;max-width:920px;margin:0 auto;}
+.panel{display:none;}
+.panel.on{display:block;}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+.topbar .prog-wrap{flex:1;min-width:180px;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+.progress-bar-wrap{background:#e2e8f0;border-radius:99px;height:10px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:99px;transition:width .4s;background:linear-gradient(90deg,#4338ca,#059669);}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+.chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 6px rgba(67,56,202,.06);}
+.cat-hd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);padding-bottom:8px;border-bottom:2px solid var(--border);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.cat-hd.trust{color:#7c3aed;}
+.cat-count{font-size:10px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:99px;padding:2px 8px;}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;margin-bottom:6px;transition:background .15s;}
+.item:hover{background:#f7f8fd;}
+.item.done{opacity:.65;}
+.item.done .item-title{text-decoration:line-through;color:var(--muted);}
+.chk{width:19px;height:19px;border:2px solid #c7d2fe;border-radius:5px;background:#fff;flex-shrink:0;cursor:pointer;margin-top:2px;appearance:none;-webkit-appearance:none;position:relative;transition:all .15s;}
+.chk:checked{background:var(--accent2);border-color:var(--accent2);}
+.chk:checked::after{content:'✓';position:absolute;top:-3px;left:2px;color:#fff;font-size:13px;font-weight:700;}
+.item-body{flex:1;min-width:0;}
+.item-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.item-title{font-size:13px;font-weight:700;line-height:1.4;}
+.pri{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:99px;flex-shrink:0;}
+.pri-critical{background:#fee2e2;color:var(--crit);}
+.pri-high{background:#fef3c7;color:var(--high);}
+.pri-medium{background:#e0e7ff;color:var(--med);}
+.item-guide{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;}
+.item-note{width:100%;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:12px;font-family:inherit;color:var(--text);margin-top:7px;background:#fbfcfe;}
+.item-note:focus{outline:none;border-color:var(--accent);}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .15s;}
+.plan-card:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(67,56,202,.15);}
+.plan-card .pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.plan-card .pc-area{font-size:13px;font-weight:700;color:var(--accent);}
+.plan-card .pc-goal{font-size:12px;color:var(--muted);line-height:1.5;}
+.plan-card .pc-bar{margin-top:10px;}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center;}
+.stat .num{font-size:22px;font-weight:800;color:var(--accent);}
+.stat .num.crit{color:var(--crit);}
+.stat .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+.ship-badge{background:linear-gradient(135deg,#4338ca,#059669);color:#fff;border-radius:12px;padding:18px 24px;text-align:center;margin-bottom:18px;box-shadow:0 4px 20px rgba(67,56,202,.3);}
+.ship-badge .icon{font-size:34px;margin-bottom:6px;}
+.ship-badge .title{font-size:17px;font-weight:800;}
+.ship-badge .sub{font-size:12px;opacity:.85;margin-top:4px;}
+.phase-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:6px;}
+.phase-hd h2{font-size:19px;font-weight:800;}
+.phase-dates{font-size:11.5px;color:var(--muted);font-weight:600;background:var(--surface);border:1px solid var(--border);padding:3px 10px;border-radius:99px;}
+.phase-goal{font-size:12.5px;color:var(--muted);margin-bottom:16px;}
+@media print{
+  .hdr,.sb,.chip-row,.hdr-actions{display:none!important;}
+  .main{overflow:visible;}
+  body{height:auto;overflow:visible;}
+  .item-note{border:1px solid #ccc;}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-icon">🧭</div>
+  <div>
+    <div class="hdr-title">Solution Architect — 6-Week Onboarding Checklist</div>
+    <div class="hdr-sub">Business · People · Architecture · Delivery · Trust</div>
+  </div>
+  <div class="hdr-actions">
+    <div class="hdr-date"><label>Start Date</label><input type="date" id="startDate" onchange="setStartDate(this.value)"></div>
+    <a href="index.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">&#8592; Hub</a>
+    <button class="btn btn-ghost btn-sm" onclick="window.print()">Print</button>
+    <button class="btn btn-ghost btn-sm" onclick="exportData()">Export JSON</button>
+    <button class="btn btn-ghost btn-sm" onclick="importData()">Import</button>
+    <button class="btn btn-danger btn-sm" onclick="resetAll()">Reset</button>
+  </div>
+</div>
+<div class="app">
+  <div class="sb" id="sb"></div>
+  <div class="main">
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+const PLAN = [
+  {phase:'Week 1', area:'Week 1 – Understand', goal:'Understand business, people, architecture and delivery', icon:'🔍'},
+  {phase:'Week 2', area:'Week 2 – Relationships', goal:'Build 1:1 relationships and establish partnership', icon:'🤝'},
+  {phase:'Week 3', area:'Week 3 – Quick Wins', goal:'Deliver small visible wins', icon:'⚡'},
+  {phase:'Week 4', area:'Week 4 – Technical Leadership', goal:'Demonstrate architecture and communication leadership', icon:'🏛'},
+  {phase:'Week 5', area:'Week 5 – Influence & New Project', goal:'Influence decisions and shape the new project', icon:'🚀'},
+  {phase:'Week 6', area:'Week 6 – Operating Model', goal:'Establish clear, lightweight ways of working', icon:'⚙️'},
+  {phase:'Ongoing', area:'Ongoing – Trust', goal:'Build reputation for competence, reliability and no-ego collaboration', icon:'🌟'},
+];
+
+const ITEMS = [
+{phase:'Week 1',category:'Role & Expectations',item:'Clarify what success looks like in 6 weeks',guidance:'Ask your manager: What would make you say after six weeks that I have successfully established myself?',priority:'Critical'},
+{phase:'Week 1',category:'Role & Expectations',item:'Clarify ownership boundaries',guidance:'What do I own? What does the onshore SA own? Where should I collaborate rather than lead? What would be considered overstepping?',priority:'Critical'},
+{phase:'Week 1',category:'Role & Expectations',item:'Understand client expectations',guidance:'What are the expectations from me toward the client and key stakeholders?',priority:'High'},
+{phase:'Week 1',category:'Business',item:'Understand the business problem',guidance:'What problem are we solving for the customer/user?',priority:'Critical'},
+{phase:'Week 1',category:'Business',item:'Understand business outcomes',guidance:'What are the most important business outcomes and what does success look like?',priority:'Critical'},
+{phase:'Week 1',category:'Business',item:'Understand priorities',guidance:'What are the top priorities for the next 3–6 months?',priority:'High'},
+{phase:'Week 1',category:'Business',item:'Understand customer pain points',guidance:'What are the biggest customer pain points today?',priority:'High'},
+{phase:'Week 1',category:'Business',item:'Understand commitments',guidance:'What commitments have already been made to the customer?',priority:'High'},
+{phase:'Week 1',category:'People',item:'Map stakeholders and decision makers',guidance:'Who owns product, architecture, technical implementation and delivery decisions? Who has final decision authority?',priority:'Critical'},
+{phase:'Week 1',category:'People',item:'Map team dependencies',guidance:'Which teams depend on us? Which teams do we depend on?',priority:'Critical'},
+{phase:'Week 1',category:'People',item:'Understand team dynamics',guidance:'What should I be careful about when working with different teams?',priority:'High'},
+{phase:'Week 1',category:'Architecture',item:'Get end-to-end architecture walkthrough',guidance:'Understand applications, components, integrations, data flows, infrastructure and major dependencies.',priority:'Critical'},
+{phase:'Week 1',category:'Architecture',item:'Understand why architecture decisions were made',guidance:'What were the major decisions, constraints and trade-offs behind them?',priority:'Critical'},
+{phase:'Week 1',category:'Architecture',item:'Locate architecture decisions / ADRs',guidance:'Where can I find key architecture decisions and their reasoning?',priority:'High'},
+{phase:'Week 1',category:'Delivery',item:'Review roadmap and backlog',guidance:'Understand current sprint, roadmap, upcoming releases and major commitments.',priority:'High'},
+{phase:'Week 1',category:'Delivery',item:'Review production and operational history',guidance:'Review recurring incidents, production issues, support pain points and operational risks.',priority:'High'},
+
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with onshore SA',guidance:'Ask: What is working well? What is not? What should we protect? Where can offshore help? What do you expect from me?',priority:'Critical'},
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with Product Owner',guidance:'Understand product priorities, customer concerns, success measures and expectations from engineering.',priority:'Critical'},
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with onshore leads',guidance:'Understand team challenges, dependencies, communication issues and expectations.',priority:'Critical'},
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with engineering leads',guidance:'Ask where they need support and what technical or delivery friction exists.',priority:'High'},
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with QA/Test lead',guidance:'Understand quality issues, automation gaps, release pain and recurring defects.',priority:'High'},
+{phase:'Week 2',category:'Relationships',item:'Conduct 1:1 with DevOps/Cloud lead',guidance:'Understand deployment, infrastructure, observability, reliability and cloud concerns.',priority:'High'},
+{phase:'Week 2',category:'Relationships',item:'Ask each key person how you can help',guidance:'Ask: If I can make one thing easier for you in the next month, what should it be?',priority:'Critical'},
+{phase:'Week 2',category:'Offshore Leadership',item:'Position onshore/offshore as one team',guidance:'Communicate: My goal is not to create an onshore/offshore boundary; we should operate as one engineering team.',priority:'Critical'},
+{phase:'Week 2',category:'Current Project',item:'Identify what is working well',guidance:'Do not only look for problems. Identify practices, components and decisions worth protecting.',priority:'High'},
+{phase:'Week 2',category:'Current Project',item:'Identify top technical risks',guidance:'Scalability, performance, security, availability, integration, data and operational risks.',priority:'Critical'},
+{phase:'Week 2',category:'Current Project',item:'Identify technical debt',guidance:'What technical debt is most concerning and why?',priority:'High'},
+{phase:'Week 2',category:'Current Project',item:'Understand major integrations',guidance:'Identify external systems, APIs, events, data exchanges and ownership.',priority:'High'},
+{phase:'Week 2',category:'Current Project',item:'Understand delivery pain points',guidance:'Where is delivery currently struggling and why?',priority:'High'},
+
+{phase:'Week 3',category:'Quick Wins',item:'Resolve or clarify one architecture issue',guidance:"Choose a small, visible issue where your contribution makes someone else's work easier.",priority:'High'},
+{phase:'Week 3',category:'Quick Wins',item:'Help resolve a dependency',guidance:'Pick a cross-team dependency and facilitate progress.',priority:'High'},
+{phase:'Week 3',category:'Quick Wins',item:'Improve a technical document',guidance:'Make architecture/design information clearer and easier to consume.',priority:'Medium'},
+{phase:'Week 3',category:'Quick Wins',item:'Support developers on a complex problem',guidance:'Be hands-on where useful without taking ownership away from the team.',priority:'High'},
+{phase:'Week 3',category:'Quick Wins',item:'Facilitate a technical discussion',guidance:'Create clarity and drive a decision without dominating the conversation.',priority:'High'},
+{phase:'Week 3',category:'Influence',item:'Use Observation → Question → Options → Recommendation',guidance:"Avoid 'the architecture is wrong'. Validate context first, then present alternatives and trade-offs.",priority:'Critical'},
+
+{phase:'Week 4',category:'Technical Leadership',item:'Review non-functional requirements',guidance:'Availability, scalability, performance, security, DR, observability, maintainability, cost, residency and compliance.',priority:'Critical'},
+{phase:'Week 4',category:'Technical Leadership',item:'Review architectural principles and standards',guidance:'Identify enterprise standards, reference architectures and platforms/services that should be reused.',priority:'High'},
+{phase:'Week 4',category:'Technical Leadership',item:'Review technical risks with stakeholders',guidance:'Validate whether identified risks are understood and prioritized by the right people.',priority:'High'},
+{phase:'Week 4',category:'Technical Leadership',item:'Start driving important design discussions',guidance:'Use Problem → Context → Options → Trade-offs → Recommendation → Decision.',priority:'Critical'},
+{phase:'Week 4',category:'Communication',item:'Practice disagreement without defensiveness',guidance:'Say: Help me understand the thinking behind this decision.',priority:'Critical'},
+{phase:'Week 4',category:'Communication',item:'Raise concerns collaboratively',guidance:'Say: I see a potential risk here. Can we explore it together?',priority:'High'},
+{phase:'Week 4',category:'Communication',item:'Demonstrate humility when context is missing',guidance:"Say: I don't have enough context yet to make a recommendation. Let me understand this first.",priority:'High'},
+
+{phase:'Week 5',category:'New Project',item:'Clarify scope',guidance:'What is in scope? What is explicitly out of scope?',priority:'Critical'},
+{phase:'Week 5',category:'New Project',item:'Validate assumptions',guidance:'Document important business, technical, data, integration and delivery assumptions.',priority:'High'},
+{phase:'Week 5',category:'New Project',item:'Define success criteria',guidance:'Translate business outcomes into measurable technical/product outcomes.',priority:'High'},
+{phase:'Week 5',category:'New Project',item:'Define architecture principles',guidance:'Agree on guiding principles before selecting technologies.',priority:'High'},
+{phase:'Week 5',category:'New Project',item:'Identify reusable enterprise capabilities',guidance:'Reference architectures, shared platforms, security controls, observability and common services.',priority:'High'},
+{phase:'Week 5',category:'New Project',item:'Capture key architecture decisions',guidance:'Use lightweight ADRs for significant decisions.',priority:'High'},
+{phase:'Week 5',category:'Influence',item:'Move from contributor to trusted advisor',guidance:'People should start approaching you for difficult problems rather than only for approvals.',priority:'Critical'},
+
+{phase:'Week 6',category:'Operating Model',item:'Establish architecture sync',guidance:'Set a lightweight recurring architecture discussion for important topics and decisions.',priority:'High'},
+{phase:'Week 6',category:'Operating Model',item:'Establish decision process',guidance:'Define when an ADR/design review is needed and who participates.',priority:'High'},
+{phase:'Week 6',category:'Operating Model',item:'Clarify offshore ownership',guidance:'Give offshore teams clear component/workstream ownership and accountability.',priority:'Critical'},
+{phase:'Week 6',category:'Operating Model',item:'Create technical risk visibility',guidance:'Maintain a visible technical-risk register with owners and next actions.',priority:'High'},
+{phase:'Week 6',category:'Operating Model',item:'Define communication and escalation path',guidance:'Make cross-team communication, escalation and decision ownership explicit.',priority:'High'},
+
+{phase:'Ongoing',category:'Leadership Behavior',item:'Listen before proposing',guidance:'Understand context and constraints before suggesting changes.',priority:'Critical'},
+{phase:'Ongoing',category:'Leadership Behavior',item:'Do not redesign everything immediately',guidance:'Avoid creating the impression that you came to take over or criticize existing decisions.',priority:'Critical'},
+{phase:'Ongoing',category:'Leadership Behavior',item:'Give credit publicly',guidance:'Recognize good ideas and contributions from onshore and offshore colleagues.',priority:'High'},
+{phase:'Ongoing',category:'Leadership Behavior',item:'Keep commitments',guidance:'Reliability builds trust faster than technical brilliance alone.',priority:'Critical'},
+{phase:'Ongoing',category:'Leadership Behavior',item:'Make the room smarter',guidance:'Your job is to improve decision quality, enable the team and help execution.',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Business understanding',guidance:'Can I explain why we are building this and what success means?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'People relationships',guidance:'Do key stakeholders know me and feel comfortable approaching me?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Architecture understanding',guidance:'Can I explain the system end-to-end and the reasoning behind major decisions?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Delivery understanding',guidance:'Do I understand current delivery problems, dependencies and risks?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Onshore trust',guidance:'Do onshore leads see me as a partner rather than competition?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Offshore trust',guidance:'Does the offshore team see me as an enabler and leader?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Product Owner trust',guidance:'Does the PO trust my judgment and communication?',priority:'High'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Visible wins',guidance:'Have I delivered 2–3 meaningful, visible wins?',priority:'Critical'},
+{phase:'Ongoing',category:'Trust Dashboard',item:'Problem-solving pull',guidance:'Are people starting to come to me when they have difficult problems?',priority:'Critical'},
+].map((it,i)=>({...it,id:'i'+i}));
+
+const STORE_KEY = 'sa_onboarding_checklist_v1';
+let state = loadState();
+let activeView = 'overview';
+let activePriority = 'all';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {startDate:'', items:{}};
+}
+function saveState(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function getItemState(id){ return state.items[id] || {done:false, notes:''}; }
+function setDone(id, done){
+  state.items[id] = {...getItemState(id), done};
+  saveState();
+  render();
+}
+function setNotes(id, notes){
+  state.items[id] = {...getItemState(id), notes};
+  saveState();
+}
+
+function setStartDate(v){ state.startDate = v; saveState(); render(); }
+
+function phaseStats(phase){
+  const list = ITEMS.filter(i=>i.phase===phase);
+  const done = list.filter(i=>getItemState(i.id).done).length;
+  return {done, total:list.length, pct: list.length? Math.round(done/list.length*100):0};
+}
+function overallStats(){
+  const done = ITEMS.filter(i=>getItemState(i.id).done).length;
+  const total = ITEMS.length;
+  const criticalRemaining = ITEMS.filter(i=>i.priority==='Critical' && !getItemState(i.id).done).length;
+  return {done, total, pct: Math.round(done/total*100), criticalRemaining};
+}
+function phaseDateLabel(phase){
+  if(phase==='Ongoing') return 'Ongoing';
+  if(!state.startDate) return '';
+  const idx = PLAN.findIndex(p=>p.phase===phase);
+  const start = new Date(state.startDate + 'T00:00:00');
+  start.setDate(start.getDate() + idx*7);
+  const end = new Date(start);
+  end.setDate(end.getDate()+6);
+  const fmt = d => d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  return fmt(start) + ' – ' + fmt(end);
+}
+
+function nav(view){ activeView = view; render(); }
+function setPriorityFilter(p){ activePriority = p; render(); }
+
+function renderSidebar(){
+  const sb = document.getElementById('sb');
+  const os = overallStats();
+  let html = `<div class="sb-lbl">Overview</div>
+  <button class="sb-btn ${activeView==='overview'?'on':''}" onclick="nav('overview')">
+    <span class="lbl">🗺️ Roadmap</span><span class="sb-pct ${os.pct===100?'full':''}">${os.pct}%</span>
+  </button>
+  <div class="sb-lbl">Phases</div>`;
+  PLAN.forEach(p=>{
+    const s = phaseStats(p.phase);
+    html += `<button class="sb-btn ${activeView===p.phase?'on':''}" onclick="nav('${p.phase}')">
+      <span class="lbl">${p.icon} ${p.phase}</span><span class="sb-pct ${s.pct===100?'full':''}">${s.pct}%</span>
+    </button>`;
+  });
+  sb.innerHTML = html;
+}
+
+function renderOverview(){
+  const os = overallStats();
+  let html = '';
+  if(os.pct===100){
+    html += `<div class="ship-badge"><div class="icon">🏆</div><div class="title">Onboarding Complete</div><div class="sub">All ${os.total} checklist items done. You're fully ramped up.</div></div>`;
+  }
+  html += `<div class="stat-row">
+    <div class="stat"><div class="num">${os.done}/${os.total}</div><div class="lbl">Items Done</div></div>
+    <div class="stat"><div class="num">${os.pct}%</div><div class="lbl">Overall Progress</div></div>
+    <div class="stat"><div class="num crit">${os.criticalRemaining}</div><div class="lbl">Critical Remaining</div></div>
+    <div class="stat"><div class="num">${PLAN.length}</div><div class="lbl">Phases</div></div>
+  </div>`;
+  html += `<div class="card"><div class="cat-hd">6-Week Plan at a Glance</div><div class="plan-grid">`;
+  PLAN.forEach(p=>{
+    const s = phaseStats(p.phase);
+    html += `<div class="plan-card" onclick="nav('${p.phase}')">
+      <div class="pc-top"><span class="pc-area">${p.icon} ${p.area}</span><span class="sb-pct ${s.pct===100?'full':''}">${s.pct}%</span></div>
+      <div class="pc-goal">${p.goal}</div>
+      <div class="pc-bar"><div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.pct}%"></div></div></div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+function priorityFilterBar(){
+  const opts = ['all','Critical','High','Medium'];
+  return `<div class="chip-row">` + opts.map(o=>
+    `<button class="chip ${activePriority===o?'on':''}" onclick="setPriorityFilter('${o}')">${o==='all'?'All Priorities':o}</button>`
+  ).join('') + `</div>`;
+}
+
+function renderPhase(phase){
+  const plan = PLAN.find(p=>p.phase===phase);
+  const s = phaseStats(phase);
+  let items = ITEMS.filter(i=>i.phase===phase);
+  if(activePriority!=='all') items = items.filter(i=>i.priority===activePriority);
+
+  const categories = [];
+  items.forEach(i=>{ if(!categories.includes(i.category)) categories.push(i.category); });
+
+  let html = `<div class="phase-hd"><h2>${plan.icon} ${plan.area}</h2>`;
+  const dl = phaseDateLabel(phase);
+  if(dl) html += `<span class="phase-dates">${dl}</span>`;
+  html += `</div><div class="phase-goal">${plan.goal}</div>`;
+
+  html += `<div class="topbar">
+    <div class="prog-wrap"><div class="prog-lbl"><span>${s.done} of ${s.total} complete</span><span>${s.pct}%</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.pct}%"></div></div></div>
+  </div>`;
+  html += priorityFilterBar();
+
+  if(categories.length===0){
+    html += `<div class="card" style="text-align:center;color:var(--muted);">No items match this filter.</div>`;
+  }
+
+  categories.forEach(cat=>{
+    const catItems = items.filter(i=>i.category===cat);
+    const catDone = catItems.filter(i=>getItemState(i.id).done).length;
+    const isTrust = cat === 'Trust Dashboard';
+    html += `<div class="card">
+      <div class="cat-hd ${isTrust?'trust':''}"><span>${isTrust?'🌟 ':''}${cat}</span><span class="cat-count">${catDone}/${catItems.length}</span></div>`;
+    catItems.forEach(i=>{
+      const st = getItemState(i.id);
+      html += `<div class="item ${st.done?'done':''}">
+        <input type="checkbox" class="chk" ${st.done?'checked':''} onchange="setDone('${i.id}', this.checked)">
+        <div class="item-body">
+          <div class="item-top">
+            <span class="item-title">${i.item}</span>
+            <span class="pri pri-${i.priority.toLowerCase()}">${i.priority}</span>
+          </div>
+          <div class="item-guide">${i.guidance}</div>
+          <input type="text" class="item-note" placeholder="Notes / date..." value="${(st.notes||'').replace(/"/g,'&quot;')}" onchange="setNotes('${i.id}', this.value)">
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function render(){
+  renderSidebar();
+  if(activeView==='overview') renderOverview();
+  else renderPhase(activeView);
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'sa-onboarding-checklist.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function importData(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'application/json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(data && typeof data === 'object'){
+          state = {startDate: data.startDate || '', items: data.items || {}};
+          saveState();
+          document.getElementById('startDate').value = state.startDate || '';
+          render();
+        }
+      }catch(err){ alert('Invalid JSON file.'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+function resetAll(){
+  if(!confirm('Reset all checklist progress and notes? This cannot be undone.')) return;
+  state = {startDate:'', items:{}};
+  saveState();
+  document.getElementById('startDate').value = '';
+  render();
+}
+
+document.getElementById('startDate').value = state.startDate || '';
+render();
+</script>
+</body>
+</html>

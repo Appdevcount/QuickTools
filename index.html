@@ -328,6 +328,12 @@ nav {
 .card-25 .card-cta { color: #fbbf24; }
 .card-25 .tag { background: rgba(180,83,9,0.12); color: #fbbf24; border-color: rgba(180,83,9,0.25); }
 
+.card-27::before { background: linear-gradient(90deg, #059669, #34d399); }
+.card-27:hover   { border-color: #059669; }
+.card-27 .card-icon { background: rgba(5,150,105,0.15); }
+.card-27 .card-cta { color: #34d399; }
+.card-27 .tag { background: rgba(5,150,105,0.12); color: #34d399; border-color: rgba(5,150,105,0.25); }
+
 .card-16::before { background: linear-gradient(90deg, #1e3a8a, #6366f1); }
 .card-16:hover   { border-color: #2563eb; }
 .card-16 .card-icon { background: rgba(37,99,235,0.15); }
@@ -1013,6 +1019,23 @@ footer {
     </div>
   </a>
 
+  <a class="card card-27" href="SolutionArchitect_Onboarding_Checklist.html">
+    <div class="card-icon">🧭</div>
+    <div class="card-meta">
+      <h2>Solution Architect — 6-Week Onboarding Checklist</h2>
+      <p>Structured 6-week ramp-up plan for new Solution Architects — business, people, architecture, delivery, quick wins, technical leadership, and trust-building. Tracks completion, priority, notes, and dates per phase.</p>
+    </div>
+    <div class="card-tags">
+      <span class="tag">Onboarding</span>
+      <span class="tag">Architecture</span>
+      <span class="tag">Leadership</span>
+      <span class="tag">Checklist</span>
+    </div>
+    <div class="card-cta">
+      Open tool <span class="arrow">→</span>
+    </div>
+  </a>
+
   <div class="no-results" id="noResults">No tools match your search. Try a different keyword or filter.</div>
 </main>
 
@@ -1075,7 +1098,7 @@ footer {
   const CAT = {
     agile:        /agile|sprint|retrospective|capacity|workload|estimation|velocity|scrum/i,
     architecture: /architecture|system design|ddd|clean arch|api contract|adr|decision record/i,
-    planning:     /planning|estimation|okr|goals|tracker|risk|project|roadmap/i,
+    planning:     /planning|estimation|okr|goals|tracker|risk|project|roadmap|onboarding/i,
     meetings:     /meeting|agenda|1-on-1|one-on-one|notes/i,
     devops:       /devops|dora|code review|pr audit|metrics|deployment|cicd/i,
     docs:         /brd|tdd generator|document|export|technical design|requirement/i,
