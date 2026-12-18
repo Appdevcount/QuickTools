@@ -98,6 +98,25 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent);bo
 textarea{resize:vertical;min-height:90px;line-height:1.6}
 .sf{border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--muted);background:#f8fafc;font-family:ui-monospace,monospace;letter-spacing:.02em}
 
+/* Rich text editor */
+.rte{border:1px solid var(--border);border-radius:6px;background:#fff;transition:border .15s,box-shadow .15s;min-width:0}
+.rte:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.rte textarea{display:none}
+.rte-bar{display:flex;flex-wrap:wrap;gap:2px;padding:4px 6px;border-bottom:1px solid var(--border);background:#f8fafc;border-radius:6px 6px 0 0}
+.rte-bar button{min-width:28px;height:26px;padding:0 6px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit}
+.rte-bar button:hover{background:#e2e8f0;color:var(--text)}
+.rte-bar button.on{background:var(--accent-light);color:var(--accent-h);border-color:#bfdbfe}
+.rte-bar .sep{width:1px;background:var(--border);margin:3px 4px}
+.rte-ed{position:relative;padding:7px 10px;font-size:13.5px;line-height:1.6;color:var(--text);outline:none;overflow-wrap:anywhere;resize:vertical;overflow:auto}
+.rte-ed.rte-empty::before{content:attr(data-ph);position:absolute;top:7px;left:10px;right:10px;color:#94a3b8;white-space:pre-line;pointer-events:none;overflow:hidden;max-height:calc(100% - 14px)}
+.rte-ed p{margin:0 0 6px}
+.rte-ed ul,.rte-ed ol{margin:0 0 6px;padding-left:22px}
+.rte-ed blockquote{margin:0 0 6px;padding:2px 10px;border-left:3px solid var(--border);color:var(--muted)}
+.rte-ed code{background:#f1f5f9;border-radius:3px;padding:1px 4px;font-family:ui-monospace,monospace;font-size:.92em}
+.rte-ed pre{background:#f1f5f9;border-radius:4px;padding:6px 8px;margin:0 0 6px;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12.5px}
+.rte-ed a{color:var(--accent-h);text-decoration:underline}
+.rte-ed h1,.rte-ed h2,.rte-ed h3,.rte-ed h4,.rte-ed h5,.rte-ed h6{margin:0 0 6px;font-size:1em}
+
 /* Dynamic list rows */
 .list-row{display:flex;align-items:center;gap:5px;margin-bottom:5px}
 .list-row input{flex:1}
@@ -734,6 +753,246 @@ function inlineMd(t) {
 }
 
 // ════════════════════════════════════════════════
+// Rich Text Editor (contenteditable <-> Markdown)
+// The original <textarea> stays hidden and always holds the Markdown value.
+// ════════════════════════════════════════════════
+const RTE_BLOCK = /^(p|div|ul|ol|li|blockquote|h[1-6]|pre|hr|table|thead|tbody|tr|td|th)$/;
+
+function rteInlineMd(s) {
+  const codes = [];
+  s = escHtml(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\x01${codes.length-1}\x01`; });
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) =>
+    /^(https?:|mailto:|#|\/|[^:]*$)/i.test(u) ? `<a href="${u}">${t}</a>` : m);
+  s = s.replace(/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/g, '<strong><em>$1</em></strong>');
+  s = s.replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*(?=\S)(.+?)(?<=\S)\*/g, '<em>$1</em>');
+  return s.replace(/\x01(\d+)\x01/g, (_, i) => `<code>${codes[+i]}</code>`);
+}
+
+function rteMdToHtml(md) {
+  const lines = String(md || '').replace(/\r/g, '').split('\n');
+  const out = [];
+  const startsBlock = l => /^([-*] |\d+\. |> ?|#{1,6} |```|---$)/.test(l);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) {
+      const code = []; i++;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++]);
+      i++;
+      out.push(`<pre>${escHtml(code.join('\n'))}</pre>`);
+    } else if (/^[-*] /.test(l) || /^\d+\. /.test(l)) {
+      const ordered = /^\d+\. /.test(l), re = ordered ? /^\d+\. / : /^[-*] /;
+      const items = [];
+      while (i < lines.length && re.test(lines[i])) items.push(`<li>${rteInlineMd(lines[i++].replace(re, ''))}</li>`);
+      out.push(`<${ordered ? 'ol' : 'ul'}>${items.join('')}</${ordered ? 'ol' : 'ul'}>`);
+    } else if (/^> ?/.test(l)) {
+      const q = [];
+      while (i < lines.length && /^> ?/.test(lines[i])) q.push(rteInlineMd(lines[i++].replace(/^> ?/, '')));
+      out.push(`<blockquote>${q.join('<br>')}</blockquote>`);
+    } else if (/^#{1,6} /.test(l)) {
+      const lvl = l.match(/^#+/)[0].length;
+      out.push(`<h${lvl}>${rteInlineMd(l.replace(/^#+ /, ''))}</h${lvl}>`);
+      i++;
+    } else if (l === '---') {
+      out.push('<hr>'); i++;
+    } else {
+      const p = [];
+      while (i < lines.length && lines[i].trim() && (p.length === 0 || !startsBlock(lines[i]))) p.push(rteInlineMd(lines[i++]));
+      out.push(`<p>${p.join('<br>')}</p>`);
+    }
+  }
+  return out.join('');
+}
+
+function rteWrap(mark, s) {
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  return m[2] ? m[1] + mark + m[2] + mark + m[3] : s;
+}
+
+function rteInline(parent) {
+  let out = '';
+  parent.childNodes.forEach(n => {
+    if (n.nodeType === 3) { out += n.nodeValue.replace(/\u00a0/g, ' ').replace(/[\r\n]+/g, ' '); return; }
+    if (n.nodeType !== 1) return;
+    const t = n.tagName.toLowerCase();
+    if (t === 'br') out += '\n';
+    else if (t === 'strong' || t === 'b') out += rteWrap('**', rteInline(n));
+    else if (t === 'em' || t === 'i') out += rteWrap('*', rteInline(n));
+    else if (t === 'code') out += n.textContent ? '`' + n.textContent + '`' : '';
+    else if (t === 'a') {
+      const href = n.getAttribute('href'), text = rteInline(n);
+      out += href && text.trim() ? `[${text}](${href})` : text;
+    } else out += rteInline(n);
+  });
+  return out;
+}
+
+function rteBlocks(root) {
+  const blocks = []; let buf = '';
+  const flush = () => {
+    const t = buf.split('\n').map(s => s.trim()).join('\n').replace(/^\n+|\n+$/g, '');
+    if (t) blocks.push(t);
+    buf = '';
+  };
+  const listItems = (list, ordered, items) => {
+    [...list.children].forEach(li => {
+      if (li.tagName.toLowerCase() !== 'li') return;
+      const clone = li.cloneNode(true);
+      const nested = [...clone.querySelectorAll('ul,ol')];
+      nested.forEach(x => x.remove());
+      const txt = rteInline(clone).replace(/\s*\n\s*/g, ' ').trim();
+      if (txt) items.push((ordered ? `${items.length + 1}. ` : '- ') + txt);
+      li.querySelectorAll(':scope > ul, :scope > ol').forEach(x => listItems(x, x.tagName.toLowerCase() === 'ol', items));
+    });
+  };
+  root.childNodes.forEach(n => {
+    const t = n.nodeType === 1 ? n.tagName.toLowerCase() : '';
+    if (!RTE_BLOCK.test(t)) {
+      if (n.nodeType === 1) buf += rteInline({ childNodes: [n] });
+      else if (n.nodeType === 3) buf += rteInline({ childNodes: [n] });
+      return;
+    }
+    flush();
+    if (t === 'ul' || t === 'ol') {
+      const items = []; listItems(n, t === 'ol', items);
+      if (items.length) blocks.push(items.join('\n'));
+    } else if (t === 'blockquote') {
+      const q = rteBlocks(n).join('\n');
+      if (q) blocks.push(q.split('\n').map(l => '> ' + l).join('\n'));
+    } else if (/^h[1-6]$/.test(t)) {
+      const txt = rteInline(n).replace(/\s*\n\s*/g, ' ').trim();
+      if (txt) blocks.push('#'.repeat(+t[1]) + ' ' + txt);
+    } else if (t === 'pre') {
+      blocks.push('```\n' + n.textContent.replace(/\s+$/, '') + '\n```');
+    } else if (t === 'hr') {
+      blocks.push('---');
+    } else {
+      blocks.push(...rteBlocks(n));
+    }
+  });
+  flush();
+  return blocks;
+}
+
+function rteHtmlToMd(root) { return rteBlocks(root).join('\n\n'); }
+
+function rteSync(ta) {
+  const ed = ta._rte;
+  const md = rteHtmlToMd(ed);
+  ta.value = md;
+  ed.classList.toggle('rte-empty', !md);
+}
+
+function rteLoad(ta) {
+  if (!ta._rte) return;
+  ta._rte.innerHTML = rteMdToHtml(ta.value);
+  ta._rte.classList.toggle('rte-empty', !ta.value.trim());
+}
+
+function rteSafeUrl(u) {
+  u = (u || '').trim();
+  if (!u) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return /^(https?|mailto):/i.test(u) ? u : '';
+  return /^(#|\/)/.test(u) ? u : 'https://' + u;
+}
+
+function rteCommand(ed, cmd) {
+  ed.focus();
+  if (cmd === 'code') {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    document.execCommand('insertHTML', false, `<code>${escHtml(sel.toString())}</code>`);
+  } else if (cmd === 'link') {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    const range = sel.getRangeAt(0).cloneRange(), selected = sel.toString();
+    const url = rteSafeUrl(prompt('Link URL', 'https://'));
+    if (!url) return;
+    sel.removeAllRanges(); sel.addRange(range);
+    if (selected) document.execCommand('createLink', false, url);
+    else document.execCommand('insertHTML', false, `<a href="${escHtml(url)}">${escHtml(url)}</a>`);
+  } else if (cmd === 'quote') {
+    const inQuote = window.getSelection().anchorNode?.parentElement?.closest('blockquote');
+    document.execCommand('formatBlock', false, inQuote ? 'p' : 'blockquote');
+  } else {
+    document.execCommand(cmd, false, null);
+  }
+  ed.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function rteUpdateBar(ed) {
+  const bar = ed.previousElementSibling;
+  if (!bar) return;
+  bar.querySelectorAll('button[data-cmd]').forEach(b => {
+    const c = b.dataset.cmd;
+    let on = false;
+    try { on = ['bold','italic','insertUnorderedList','insertOrderedList'].includes(c) && document.queryCommandState(c); } catch {}
+    b.classList.toggle('on', on);
+  });
+}
+
+function enhanceRte(ta) {
+  if (!ta || ta._rte) return;
+  const wrap = document.createElement('div'); wrap.className = 'rte';
+  const bar = document.createElement('div'); bar.className = 'rte-bar';
+  bar.innerHTML =
+    '<button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>' +
+    '<button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>' +
+    '<button type="button" data-cmd="code" title="Inline code">&lt;/&gt;</button>' +
+    '<span class="sep"></span>' +
+    '<button type="button" data-cmd="insertUnorderedList" title="Bulleted list">&#8226; List</button>' +
+    '<button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>' +
+    '<button type="button" data-cmd="quote" title="Quote">&#10077;</button>' +
+    '<span class="sep"></span>' +
+    '<button type="button" data-cmd="link" title="Insert link (Ctrl+K)">&#128279;</button>' +
+    '<button type="button" data-cmd="removeFormat" title="Clear formatting">&#10006; Clear</button>';
+  const ed = document.createElement('div');
+  ed.className = 'rte-ed'; ed.contentEditable = 'true'; ed.spellcheck = true;
+  ed.dataset.ph = ta.getAttribute('placeholder') || '';
+  ed.style.minHeight = ta.style.minHeight || '70px';
+  ta.parentNode.insertBefore(wrap, ta);
+  wrap.append(bar, ed, ta);
+  ta._rte = ed;
+
+  bar.addEventListener('mousedown', e => e.preventDefault());
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-cmd]'); if (b) { rteCommand(ed, b.dataset.cmd); rteUpdateBar(ed); }
+  });
+  ed.addEventListener('input', () => rteSync(ta));
+  ed.addEventListener('keyup', () => rteUpdateBar(ed));
+  ed.addEventListener('mouseup', () => rteUpdateBar(ed));
+  ed.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); rteCommand(ed, 'link'); }
+  });
+  ed.addEventListener('paste', e => {
+    e.preventDefault();
+    const cd = e.clipboardData;
+    const html = cd.getData('text/html'), text = cd.getData('text/plain');
+    let md;
+    if (html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script,style').forEach(x => x.remove());
+      doc.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h => {
+        const p = doc.createElement('p'), s = doc.createElement('strong');
+        s.textContent = h.textContent; p.appendChild(s); h.replaceWith(p);
+      });
+      md = rteHtmlToMd(doc.body);
+    } else md = text;
+    document.execCommand('insertHTML', false, rteMdToHtml(md || text));
+  });
+  rteLoad(ta);
+}
+
+function enhanceStaticRte() {
+  ['fContext','fAssumptions','fDecision','fJustification','fDiscussion',
+   'fCompliance','fImplementation','fMetrics','fNotes'].forEach(id => enhanceRte(document.getElementById(id)));
+}
+
+document.execCommand('defaultParagraphSeparator', false, 'p');
+
+// ════════════════════════════════════════════════
 // Dynamic DOM Helpers
 // ════════════════════════════════════════════════
 function addPersonRow(containerId, cls, focus=false, value='') {
@@ -784,6 +1043,7 @@ function addOptionCard(opt={}, focus=false) {
       <textarea class="opt-reason" placeholder="Explain specifically why this option was not selected. Be honest about trade-offs. e.g. Enterprise license costs $12K/year. Team would need to learn InfluxQL/Flux query language — estimated 6-month ramp. Smaller ecosystem than PostgreSQL-based solutions...">${escHtml(opt.reasonNotChosen||'')}</textarea>
     </div>`;
   c.appendChild(div);
+  enhanceRte(div.querySelector('.opt-reason'));
   (opt.pros||[]).forEach(p=>addOptItem(div.querySelector('.pro-container'),'pro',p));
   (opt.cons||[]).forEach(p=>addOptItem(div.querySelector('.con-container'),'con',p));
   if (focus) div.querySelector('.opt-name').focus();
@@ -898,6 +1158,7 @@ function fillForm(adr) {
   set('fRelated',       adr.related);
   set('fGist',          adr.gist);
   set('fNotes',         adr.notes);
+  document.querySelectorAll('textarea').forEach(rteLoad);
 
   g('fNumber').value       = `ADR-${padNum(adr.number)}`;
   g('fDate').textContent   = adr.date||today();
@@ -1629,6 +1890,7 @@ Amendment 1.2 (2026-01-20): Finance confirmed budget approval.</pre>
 // ════════════════════════════════════════════════
 (function init() {
   loadAdrs();
+  enhanceStaticRte();
   // init filter chips
   document.querySelector('.sf-chip[data-s=""]').classList.add('on');
   renderSidebar();
